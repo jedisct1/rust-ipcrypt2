@@ -10,6 +10,7 @@ readme = "README.md"
 license = "ISC"
 keywords = ["ip", "encryption", "obfuscation", "ipcrypt", "prefix-preserving"]
 categories = ["cryptography", "network-programming"]
+include = ["/src/**/*.rs", "/README.md", "/LICENSE"]
 
 [features]
 default = ["random"]

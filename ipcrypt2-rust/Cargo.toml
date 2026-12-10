@@ -10,6 +10,17 @@ categories = ["cryptography", "wasm", "security"]
 keywords = ["ip", "encryption", "obfuscation", "ipcrypt", "prefix-preserving"]
 description = "IP address encryption and obfuscation for IPv4 and IPv6, with deterministic, randomized, and prefix-preserving modes. Rust bindings to libipcrypt2."
 readme = "README.md"
+include = [
+    "/src/**/*.rs",
+    "/build.rs",
+    "/src/ipcrypt2/LICENSE",
+    "/src/ipcrypt2/src/ipcrypt2.c",
+    "/src/ipcrypt2/src/include/ipcrypt2.h",
+    "/src/ipcrypt2/src/softaes/untrinsics.h",
+    "/wasm-libs/libipcrypt2.a",
+    "/README.md",
+    "/LICENSE",
+]
 
 [dependencies]
 rand = "0.10"
