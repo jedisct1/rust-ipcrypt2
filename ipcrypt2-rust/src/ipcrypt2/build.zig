@@ -38,20 +38,34 @@ pub fn build(b: *std.Build) void {
         ) },
     );
 
-    const translate_c = b.addTranslateC(.{
-        .root_source_file = b.path("src/include/ipcrypt2.h"),
-        .target = target,
-        .optimize = optimize,
-        .link_libc = true,
-    });
-    main_tests.root_module.addImport("ipcrypt", translate_c.createModule());
+    const test_step = b.step("test", "Run library tests");
+
+    const ipcrypt2_h = b.path("src/include/ipcrypt2.h");
+    const ipcrypt2_c_mod = if (@hasDecl(std.Build, "addTranslateC")) c: {
+        const translate_c = b.addTranslateC(.{
+            .root_source_file = ipcrypt2_h,
+            .target = target,
+            .optimize = optimize,
+            .link_libc = true,
+        });
+        break :c translate_c.createModule();
+    } else c: {
+        const dep = b.dependencyStep(test_step, "translate_c", .{}) orelse return;
+        const translate_c = b.lazyImport(@This(), "translate_c") orelse return;
+        const translator: translate_c.Translator = .init(b, dep, .{
+            .c_source_file = ipcrypt2_h,
+            .target = target,
+            .optimize = optimize,
+            .default_init = true,
+        });
+        break :c translator.mod;
+    };
+    main_tests.root_module.addImport("ipcrypt", ipcrypt2_c_mod);
     main_tests.root_module.linkLibrary(lib);
     if (target.result.os.tag == .windows) {
         main_tests.root_module.linkSystemLibrary("ws2_32", .{});
     }
 
     const run_main_tests = b.addRunArtifact(main_tests);
-
-    const test_step = b.step("test", "Run library tests");
     test_step.dependOn(&run_main_tests.step);
 }
